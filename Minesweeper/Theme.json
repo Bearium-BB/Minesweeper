@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "background": "#F5F5F5",
+    "buttonNormal": "#C8C8C8",
+    "buttonHover": "#828282",
+    "buttonPressed": "#505050",
+    "text": "#000000"
+  },
+  "fontSize": 20,
+  "atlas": {
+    "image": "assets/atlas.png",
+    "sprites": {
+      "flag": [ 0, 0, 32, 32 ],
+      "mine": [ 32, 0, 32, 32 ],
+      "tile": [ 64, 0, 32, 32 ]
+    }
+  }
+}
