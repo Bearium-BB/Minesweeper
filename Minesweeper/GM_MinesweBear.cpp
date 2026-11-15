@@ -1,21 +1,23 @@
 #include "GM_MinesweBear.hpp"
-#include "HUD.hpp"
 #include <iostream>
 #include <raylib.h>
 #include <vector>
 #include <random>
 #include <raylib.h>
 #include <algorithm>
+#include "HUD_MinesweBear.hpp"
 
 GM_MinesweBear::GM_MinesweBear(GameInstance* game)
 {
+	_HUD = new HUD_MinesweBear(this);
+
 	gameInstance = game;
 	SetUpGrid();
 
 	const float w = 200, h = 50;
 	float gridBottom = GridOrigin().y + GridPixels();
 
-	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid(); });
+	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid();});
 
 }
 
@@ -45,10 +47,16 @@ void GM_MinesweBear::SetUpGrid()
 
 void GM_MinesweBear::Update()
 {
+
 	if (nullptr != _HUD) {
 		_HUD->Update();
 	}
 
+	if (isPaused) return;
+	if (unPause) {
+		unPause = false;
+		return;
+	}
 	if (isTimerRunning) 
 	{
 		timer += GetFrameTime();
@@ -132,9 +140,7 @@ Vector2 GM_MinesweBear::GridOrigin() const
 
 void GM_MinesweBear::Draw() const
 {
-	if (nullptr != _HUD) {
-		_HUD->Draw();
-	}
+
 	const int statX = 100;
 	const int statY = GridOrigin().y;	
 	const int statFont = 30;
@@ -229,6 +235,10 @@ void GM_MinesweBear::Draw() const
 				DrawRectangleLines(x, y, cellSize, cellSize, GOLD);
 			}
 		}
+	}
+
+	if (nullptr != _HUD) {
+		_HUD->Draw();
 	}
 }
 
@@ -335,6 +345,18 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 				}
 			}
 		}
+
+		for (int i = 0; i < size; i++)
+		{
+			for (int j = 0; j < size; j++)
+			{
+				if (grid[i][j].isMine)
+				{
+					grid[i][j].isRevealed = 1;
+
+				}
+			}
+		}
 		return;
 	}
 
@@ -358,7 +380,6 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 		{
 			if (grid[i][j].isMine)
 			{
-				grid[i][j].isFlagged = 1;
 				grid[i][j].isRevealed = 1;
 
 			}

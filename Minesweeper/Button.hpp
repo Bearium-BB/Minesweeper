@@ -8,7 +8,7 @@ class Button
 {
 	public:
 		Button();
-		Button(Rectangle bounds, const std::string& text, std::function<void()> onClick = nullptr);
+		Button(Rectangle bounds, const std::string& text, std::function<void()> onClick = nullptr, int fontSize = 20);
 		~Button();
 		Rectangle bounds;
 		std::string text;

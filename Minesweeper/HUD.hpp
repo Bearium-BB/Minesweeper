@@ -1,8 +1,10 @@
 #pragma once
+class GameMode;
+
 class HUD
 {
 	public:
-		HUD();
+		HUD() = default;
 		virtual  ~HUD() = default;
 
 		virtual void Update() = 0;

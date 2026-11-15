@@ -12,11 +12,11 @@ Button::Button()
 	hasBeenClicked(false)
 {}
 
-Button::Button(Rectangle bounds, const std::string& text, std::function<void()> onClick)
+Button::Button(Rectangle bounds, const std::string& text, std::function<void()> onClick, int fontSize)
 	: bounds(bounds),
 	text(text),
 	onClick(onClick),
-	fontSize(20),
+	fontSize(fontSize),
 	normalColor(LIGHTGRAY),
 	hoverColor(GRAY),
 	pressedColor(DARKGRAY),

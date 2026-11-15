@@ -20,11 +20,13 @@ class GM_MinesweBear : public GameMode
 		~GM_MinesweBear() = default;
 		void Update();
 		void Draw() const;
+		bool isPaused = false;
+		bool unPause = false;
 
 	private:
 		int size = 9;
-		int leftClicked;
-		int rightClicked;
+		int leftClicked = 0;
+		int rightClicked = 0;
 		float timer = 0.0f;
 		bool isTimerRunning = false;
 		int numMines = 10;

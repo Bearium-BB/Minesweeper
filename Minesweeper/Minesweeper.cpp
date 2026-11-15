@@ -3,9 +3,8 @@
 #if defined(PLATFORM_WEB)
 #include <emscripten/emscripten.h>
 #endif
-
 #include "GameInstance.hpp"
-
+#include "GlobalState.hpp"
 
 GameInstance* gameInstance = nullptr;
 
@@ -25,6 +24,9 @@ int main()
 	const int screenHeight = 1080;
 
 	InitWindow(screenWidth, screenHeight, "MinesweBear");
+
+	SetExitKey(KEY_NULL);
+
 	gameInstance = new GameInstance();
 
 	#if defined(PLATFORM_WEB)
@@ -32,7 +34,7 @@ int main()
 
 	#else
 		SetTargetFPS(60);
-		while (!WindowShouldClose())
+		while (!WindowShouldClose() && GlobalState::isRunning)
 		{
 
 			UpdateDrawFrame();
