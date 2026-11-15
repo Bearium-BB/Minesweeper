@@ -10,4 +10,5 @@ struct MinesweBearCell
 	bool isRevealed = false;
 	bool isFlagged = false;
 	int adjacentMines = 0;
+	bool isHighlight = false;
 };

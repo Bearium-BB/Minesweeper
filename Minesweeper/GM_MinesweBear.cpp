@@ -5,30 +5,41 @@
 #include <vector>
 #include <random>
 #include <raylib.h>
-
-
+#include <algorithm>
 
 GM_MinesweBear::GM_MinesweBear(GameInstance* game)
 {
 	gameInstance = game;
+	SetUpGrid();
+
+	const float w = 200, h = 50;
+	float gridBottom = GridOrigin().y + GridPixels();
+
+	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid(); });
+
+}
+
+void GM_MinesweBear::SetUpGrid()
+{
+	leftClicked = 0;
+	rightClicked = 0;
+	isTimerRunning = false;
+	timer = 0.0f;
+	numFlags = 0;
+
+	gameState = GameState::Playing;
+	grid.clear();
+
 	for (int i = 0; i < 9; i++)
 	{
 		std::vector<MinesweBearCell> row;
 
 		for (int j = 0; j < 9; j++)
 		{
-			row.push_back(MinesweBearCell(false, false, false,0));
+			row.push_back(MinesweBearCell(false, false, false, 0));
 		}
 
 		grid.push_back(row);
-	}
-
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> distrib(0, 8);
-
-	for (int i = 0; i < 10; ++i) {
-		PlaceMine(distrib(gen), distrib(gen));
 	}
 }
 
@@ -38,25 +49,79 @@ void GM_MinesweBear::Update()
 		_HUD->Update();
 	}
 
-	Vector2 mousePos = GetMousePosition();
-
-	if (mousePos.x < GridOrigin().x || mousePos.y < GridOrigin().y) return;
-
-	int col = (int)((mousePos.x - GridOrigin().x) / cellSize);
-	int row = (int)((mousePos.y - GridOrigin().y) / cellSize);
-
-	if (row >= size || col >= size) return;      
-
-	MinesweBearCell& cell = grid[row][col];
-
-	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !cell.isFlagged) 
+	if (isTimerRunning) 
 	{
-		FloodFill(row, col);
-		cell.isRevealed = true;
+		timer += GetFrameTime();
 	}
 
-	if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !cell.isRevealed)
-		cell.isFlagged = !cell.isFlagged;
+	if (gameState != GameState::Playing)
+	{
+		isTimerRunning = false;
+	}
+
+	if (GetKeyPressed() == KEY_O) 
+	{
+		for (int i = 0; i < size; i++)
+		{
+			for (int j = 0; j < size; j++)
+			{
+				if (grid[i][j].isMine)
+				{
+					grid[i][j].isFlagged = 1;
+				}
+			}
+		}
+	}
+
+	restartButton.Update();
+
+	if (gameState == GameState::Playing)
+	{
+		Vector2 mousePos = GetMousePosition();
+
+		if (mousePos.x < GridOrigin().x || mousePos.y < GridOrigin().y) return;
+
+		int col = (int)((mousePos.x - GridOrigin().x) / cellSize);
+		int row = (int)((mousePos.y - GridOrigin().y) / cellSize);
+
+		if (row >= size || col >= size) return;
+
+		MinesweBearCell& cell = grid[row][col];
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !cell.isFlagged)
+		{
+			OnClickCell(row, col);
+			leftClicked++;
+		}
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !cell.isRevealed) 
+		{
+			cell.isFlagged = !cell.isFlagged;
+			numFlags = 0;
+			for (int i = 0; i < size; i++)
+			{
+				for (int j = 0; j < size; j++)
+				{
+					if (grid[i][j].isFlagged) {
+						numFlags++;
+					}
+				}
+			}
+			
+			rightClicked++;
+		}
+	}
+
+	if (gameState == GameState::GameOver)
+	{
+		//SetUpGrid();
+	}
+
+	if (gameState == GameState::Won)
+	{
+		//SetUpGrid();
+	}
+
 }
 
 Vector2 GM_MinesweBear::GridOrigin() const
@@ -70,7 +135,35 @@ void GM_MinesweBear::Draw() const
 	if (nullptr != _HUD) {
 		_HUD->Draw();
 	}
-	
+	const int statX = 100;
+	const int statY = GridOrigin().y;	
+	const int statFont = 30;
+	const int lineGap = 40;
+
+	DrawText("Statistics", statX, statY, statFont, BLACK);
+	DrawText(TextFormat("Time: %.2f", timer), statX, statY + lineGap * 1, statFont, BLACK);
+	DrawText(TextFormat("Mines left: %d", numMines - numFlags), statX, statY + lineGap * 2, statFont, BLACK);
+	DrawText(TextFormat("Left clicks: %d", leftClicked), statX, statY + lineGap * 3, statFont, BLACK);
+	DrawText(TextFormat("Right clicks: %d", rightClicked), statX, statY + lineGap * 4, statFont, BLACK);
+
+	restartButton.Draw();
+
+	int fontSize = 60;
+
+	if (gameState == GameState::GameOver)
+	{
+		const char* msg = "Game Over";
+		int textW = MeasureText(msg, fontSize);
+		DrawText(msg, (GetScreenWidth() - textW) / 2, 15, fontSize, RED);
+	}
+
+	if (gameState == GameState::Won)
+	{
+		const char* msg = "Game Won";
+		int textW = MeasureText(msg, fontSize);
+		DrawText(msg, (GetScreenWidth() - textW) / 2, 15, fontSize, GREEN);
+	}
+
 	Vector2 origin = GridOrigin();
 	for (int i = 0; i < size; i++)
 	{
@@ -124,9 +217,17 @@ void GM_MinesweBear::Draw() const
 			}
 			if (grid[i][j].isFlagged) 
 			{
-				DrawRectangle(x, y, cellSize, cellSize, BLUE);
+				DrawCircle(x + cellSize / 2, y + cellSize / 2, cellSize / 2, BLUE);
 			}
-			DrawRectangleLines(x, y, cellSize, cellSize, BLACK);
+			if (!grid[i][j].isHighlight) 
+			{
+				DrawRectangleLines(x, y, cellSize, cellSize, BLACK);
+
+			}
+			else
+			{
+				DrawRectangleLines(x, y, cellSize, cellSize, GOLD);
+			}
 		}
 	}
 }
@@ -149,31 +250,6 @@ bool GM_MinesweBear::CellAt(Vector2 pos, int& row, int& col) const
 	return row < size && col < size;
 }
 
-void GM_MinesweBear::PlaceMine(int mineRow, int mineCol)
-{
-	grid[mineRow][mineCol].isMine = true;
-
-	for (int rowOffset = -1; rowOffset <= 1; rowOffset++)
-	{
-		for (int colOffset = -1; colOffset <= 1; colOffset++)
-		{
-			if (rowOffset == 0 && colOffset == 0) 
-			{
-				continue;
-			} 
-
-			int neighborRow = mineRow + rowOffset;
-			int neighborCol = mineCol + colOffset;
-
-			if (neighborRow < 0 || neighborRow >= size || neighborCol < 0 || neighborCol >= size) 
-			{
-				continue;
-			}
-
-			grid[neighborRow][neighborCol].adjacentMines++;
-		}
-	}
-}
 
 void GM_MinesweBear::FloodFill(int row, int col) 
 {
@@ -198,7 +274,6 @@ void GM_MinesweBear::FloodFill(int row, int col)
 	{
 		return;
 	} 
-
 	const int neighborOffsets[8][2] =
 	{
 		{-1, -1}, // Top Left
@@ -215,7 +290,125 @@ void GM_MinesweBear::FloodFill(int row, int col)
 
 	for (int i = 0; i < numNeighbors; i++)
 	{
-		FloodFill(row + neighborOffsets[i][0], col + neighborOffsets[i][1]);
+		int neighborRow = row + neighborOffsets[i][0];
+		int neighborCol = col + neighborOffsets[i][1];
+
+		if (neighborRow < 0 || neighborRow >= size || neighborCol < 0 || neighborCol >= size) continue;
+
+		FloodFill(neighborRow, neighborCol);
 	}
 }
 
+void GM_MinesweBear::OnClickCell(int row, int col)
+{
+
+	if (leftClicked == 0)
+	{
+		AddMines(numMines, row, col);
+		isTimerRunning = true;
+	}
+
+	FloodFill(row, col);
+
+	MinesweBearCell& cell = grid[row][col];
+
+
+	cell.isRevealed = true;
+
+
+	if (cell.isMine)
+	{
+		gameState = GameState::GameOver;
+
+		cell.isHighlight = true;
+		if (cell.isMine)
+		{
+			for (int i = 0; i < size; i++)
+			{
+				for (int j = 0; j < size; j++)
+				{
+					if (grid[i][j].isFlagged && !grid[i][j].isMine)
+					{
+						grid[i][j].isHighlight = true;
+
+					}			
+				}
+			}
+		}
+		return;
+	}
+
+	for (int i = 0; i < size; i++)
+	{
+		for (int j = 0; j < size; j++)
+		{
+			if (!grid[i][j].isRevealed && !grid[i][j].isMine)
+			{
+				gameState = GameState::Playing;
+				return;
+			}
+		}
+	}
+
+	gameState = GameState::Won;
+
+	for (int i = 0; i < size; i++)
+	{
+		for (int j = 0; j < size; j++)
+		{
+			if (grid[i][j].isMine)
+			{
+				grid[i][j].isFlagged = 1;
+				grid[i][j].isRevealed = 1;
+
+			}
+		}
+	}
+}
+
+void GM_MinesweBear::AddMines(int numMines , int row , int col) 
+{
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<> distrib(0, 8);
+
+	int placed = 0;
+	while (placed < numMines)
+	{
+		int mineRow = distrib(gen);
+		int mineCol = distrib(gen);
+
+		if (!grid[mineRow][mineCol].isMine && (mineRow != row || mineCol != col))
+		{
+
+			grid[mineRow][mineCol].isMine = true;
+			placed++;
+
+			const int neighborOffsets[8][2] =
+			{
+				{-1, -1}, // Top Left
+				{-1,  0}, // Top
+				{-1,  1}, // Top Right
+				{ 0, -1}, // Left
+				{ 0,  1}, // Right
+				{ 1, -1}, // Bottom Left
+				{ 1,  0}, // Bottom
+				{ 1,  1}  // Bottom Right
+			};
+
+
+			int numNeighbors = sizeof(neighborOffsets) / sizeof(neighborOffsets[0]);
+
+			for (int i = 0; i < numNeighbors; i++)
+			{
+				int neighborRow = mineRow + neighborOffsets[i][0];
+				int neighborCol = mineCol + neighborOffsets[i][1];
+
+				if (neighborRow < 0 || neighborRow >= size ||
+					neighborCol < 0 || neighborCol >= size) continue;
+
+				grid[neighborRow][neighborCol].adjacentMines++;
+			}
+		}
+	}
+}

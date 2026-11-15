@@ -4,6 +4,13 @@
 #include <vector>
 #include "MinesweBearCell.hpp"
 #include <raylib.h>
+#include "Button.hpp"
+enum class GameState
+{
+	Playing,
+	Won,
+	GameOver
+};
 
 class GM_MinesweBear : public GameMode
 {
@@ -16,6 +23,14 @@ class GM_MinesweBear : public GameMode
 
 	private:
 		int size = 9;
+		int leftClicked;
+		int rightClicked;
+		float timer = 0.0f;
+		bool isTimerRunning = false;
+		int numMines = 10;
+		int numFlags = 0;
+
+		GameState gameState = GameState::Playing;
 
 		static constexpr int cellSize = 100;
 
@@ -25,11 +40,15 @@ class GM_MinesweBear : public GameMode
 
 		bool CellAt(Vector2 pos, int& row, int& col) const;
 
-		void PlaceMine(int row, int col);
-
 		void FloodFill(int row, int col);
 
+		void OnClickCell(int row, int col);
+
+		void SetUpGrid();
+
+		void AddMines(int numMines , int row , int col);
+
+		Button restartButton;
+
 		std::vector<std::vector<MinesweBearCell>> grid;
-
-
 };

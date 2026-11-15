@@ -5,5 +5,5 @@ MinesweBearCell::MinesweBearCell(bool mine, bool revealed, bool flagged, int adj
 	isMine = mine;
 	isRevealed = revealed;
 	isFlagged = flagged;
-	adjacentMines = adjacentMines;
+	this->adjacentMines = adjacentMines;
 }
