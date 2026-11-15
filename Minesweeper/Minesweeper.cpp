@@ -1,6 +1,22 @@
 #include <iostream>
 #include <raylib.h>
+#if defined(PLATFORM_WEB)
+#include <emscripten/emscripten.h>
+#endif
+
 #include "GameInstance.hpp"
+
+
+GameInstance* gameInstance = nullptr;
+
+void UpdateDrawFrame()
+{
+	gameInstance->Update();
+	BeginDrawing();
+		ClearBackground(RAYWHITE);
+		gameInstance->Draw();
+	EndDrawing();
+}
 
 int main()
 {
@@ -9,22 +25,19 @@ int main()
 	const int screenHeight = 1080;
 
 	InitWindow(screenWidth, screenHeight, "MinesweBear");
-	SetTargetFPS(60);
+	gameInstance = new GameInstance();
 
+	#if defined(PLATFORM_WEB)
+		emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
 
-	GameInstance gameInstance;
+	#else
+		SetTargetFPS(60);
+		while (!WindowShouldClose())
+		{
 
-
-	while (!WindowShouldClose())
-	{
-		gameInstance.Update();
-		BeginDrawing();
-			ClearBackground(RAYWHITE);
-			gameInstance.Draw();
-		EndDrawing();
-
-
-	}
+			UpdateDrawFrame();
+		}
+	#endif
 	CloseWindow();
 	return 0;
 }
