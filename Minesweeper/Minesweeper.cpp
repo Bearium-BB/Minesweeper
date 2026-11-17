@@ -19,9 +19,11 @@ void UpdateDrawFrame()
 
 int main()
 {
-    std::cout << "Hello World!\n";
+    //std::cout << "Hello World!\n";
 	const int screenWidth = 1920;
 	const int screenHeight = 1080;
+
+	SetTraceLogLevel(LOG_NONE);
 
 	InitWindow(screenWidth, screenHeight, "MinesweBear");
 
