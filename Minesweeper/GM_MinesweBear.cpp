@@ -97,40 +97,95 @@ void GM_MinesweBear::Update()
 
 		MinesweBearCell& cell = grid[row][col];
 
-		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && cell.mark == CellMark::None)
+		if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE))
 		{
-			OnClickCell(row, col);
-			leftClicked++;
-		}
 
-		if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !cell.isRevealed) 
-		{
-			if (cell.mark == CellMark::None) 
+			if (cell.adjacentMines != 0)
 			{
-				cell.mark = CellMark::Flag;
-			}
-			else if (cell.mark == CellMark::Flag)   
-			{
-				cell.mark = CellMark::Question;
-			}
-			else 
-			{
-				cell.mark = CellMark::None;
-			}
-
-			numFlags = 0;
-			for (int i = 0; i < gridSizeY; i++)
-			{
-				for (int j = 0; j < gridSizeX; j++)
+				const int neighborOffsets[8][2] =
 				{
-					if (grid[i][j].mark == CellMark::Flag) {
-						numFlags++;
+					{-1, -1}, // Top Left
+					{-1,  0}, // Top
+					{-1,  1}, // Top Right
+					{ 0, -1}, // Left
+					{ 0,  1}, // Right
+					{ 1, -1}, // Bottom Left
+					{ 1,  0}, // Bottom
+					{ 1,  1}  // Bottom Right
+				};
+
+				int numNeighbors = sizeof(neighborOffsets) / sizeof(neighborOffsets[0]);
+
+				int CountFlags = 0;
+
+				for (int i = 0; i < numNeighbors; i++)
+				{
+					int neighborRow = row + neighborOffsets[i][0];
+					int neighborCol = col + neighborOffsets[i][1];
+
+					if (neighborRow < 0 || neighborRow >= gridSizeY || neighborCol < 0 || neighborCol >= gridSizeX) continue;
+					if (grid[neighborRow][neighborCol].mark == CellMark::Flag)
+					{
+						CountFlags++;
+					}
+				}
+
+				if (CountFlags == cell.adjacentMines)
+				{
+					for (int i = 0; i < numNeighbors; i++)
+					{
+						int neighborRow = row + neighborOffsets[i][0];
+						int neighborCol = col + neighborOffsets[i][1];
+
+						if (neighborRow < 0 || neighborRow >= gridSizeY || neighborCol < 0 || neighborCol >= gridSizeX) continue;
+
+						if (grid[neighborRow][neighborCol].mark == CellMark::None || grid[neighborRow][neighborCol].mark == CellMark::Question)
+						{
+							OnClickCell(neighborRow, neighborCol);
+						}
 					}
 				}
 			}
-			
-			rightClicked++;
+
 		}
+		else
+		{
+			if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && cell.mark == CellMark::None)
+			{
+				OnClickCell(row, col);
+				leftClicked++;
+			}
+
+			if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !cell.isRevealed)
+			{
+				if (cell.mark == CellMark::None)
+				{
+					cell.mark = CellMark::Flag;
+				}
+				else if (cell.mark == CellMark::Flag)
+				{
+					cell.mark = CellMark::Question;
+				}
+				else
+				{
+					cell.mark = CellMark::None;
+				}
+
+				numFlags = 0;
+				for (int i = 0; i < gridSizeY; i++)
+				{
+					for (int j = 0; j < gridSizeX; j++)
+					{
+						if (grid[i][j].mark == CellMark::Flag) {
+							numFlags++;
+						}
+					}
+				}
+
+				rightClicked++;
+			}
+		}
+	
 	}
 
 	if (gameState == GameState::GameOver)
@@ -300,6 +355,7 @@ void GM_MinesweBear::FloodFill(int row, int col)
 	{
 		return;
 	} 
+
 	const int neighborOffsets[8][2] =
 	{
 		{-1, -1}, // Top Left
@@ -327,6 +383,10 @@ void GM_MinesweBear::FloodFill(int row, int col)
 
 void GM_MinesweBear::OnClickCell(int row, int col)
 {
+	if (gameState != GameState::Playing)
+	{
+		return;
+	}
 
 	if (leftClicked == 0)
 	{
