@@ -1,9 +1,9 @@
 #include "MinesweBearCell.hpp"
 
-MinesweBearCell::MinesweBearCell(bool mine, bool revealed, bool flagged, int adjacentMines) 
+MinesweBearCell::MinesweBearCell(bool mine, bool revealed, int adjacentMines) 
 {
 	isMine = mine;
 	isRevealed = revealed;
-	isFlagged = flagged;
+	mark = CellMark::None;
 	this->adjacentMines = adjacentMines;
 }

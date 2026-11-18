@@ -1,14 +1,16 @@
 #pragma once
 
+enum class CellMark { None, Flag, Question };
 
 struct MinesweBearCell
 {
 	MinesweBearCell() = default;
-	MinesweBearCell(bool mine, bool revealed, bool flagged, int adjacentMines);
+	MinesweBearCell(bool mine, bool revealed, int adjacentMines);
 	~MinesweBearCell() = default;
 	bool isMine = false;
 	bool isRevealed = false;
-	bool isFlagged = false;
+	CellMark mark = CellMark::None;	
 	int adjacentMines = 0;
 	bool isHighlight = false;
 };
+

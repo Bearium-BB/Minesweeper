@@ -37,7 +37,7 @@ void GM_MinesweBear::SetUpGrid()
 
 		for (int j = 0; j < gridSizeX; j++)
 		{
-			row.push_back(MinesweBearCell(false, false, false, 0));
+			row.push_back(MinesweBearCell(false, false, 0));
 		}
 
 		grid.push_back(row);
@@ -76,7 +76,7 @@ void GM_MinesweBear::Update()
 			{
 				if (grid[i][j].isMine)
 				{
-					grid[i][j].isFlagged = 1;
+					grid[i][j].mark = CellMark::Flag;
 				}
 			}
 		}
@@ -97,7 +97,7 @@ void GM_MinesweBear::Update()
 
 		MinesweBearCell& cell = grid[row][col];
 
-		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !cell.isFlagged)
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && cell.mark == CellMark::None)
 		{
 			OnClickCell(row, col);
 			leftClicked++;
@@ -105,13 +105,25 @@ void GM_MinesweBear::Update()
 
 		if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !cell.isRevealed) 
 		{
-			cell.isFlagged = !cell.isFlagged;
+			if (cell.mark == CellMark::None) 
+			{
+				cell.mark = CellMark::Flag;
+			}
+			else if (cell.mark == CellMark::Flag)   
+			{
+				cell.mark = CellMark::Question;
+			}
+			else 
+			{
+				cell.mark = CellMark::None;
+			}
+
 			numFlags = 0;
 			for (int i = 0; i < gridSizeY; i++)
 			{
 				for (int j = 0; j < gridSizeX; j++)
 				{
-					if (grid[i][j].isFlagged) {
+					if (grid[i][j].mark == CellMark::Flag) {
 						numFlags++;
 					}
 				}
@@ -222,10 +234,17 @@ void GM_MinesweBear::Draw() const
 						fontSize, numColor);
 				}
 			}
-			if (grid[i][j].isFlagged) 
+
+			if (grid[i][j].mark == CellMark::Flag) 
 			{
 				DrawCircle(x + cellSize / 2, y + cellSize / 2, cellSize / 2, BLUE);
 			}
+
+			if (grid[i][j].mark == CellMark::Question)
+			{
+				DrawCircle(x + cellSize / 2, y + cellSize / 2, cellSize / 2, BLACK);
+			}
+
 			if (!grid[i][j].isHighlight) 
 			{
 				DrawRectangleLines(x, y, cellSize, cellSize, BLACK);
@@ -264,7 +283,7 @@ void GM_MinesweBear::FloodFill(int row, int col)
 
 	MinesweBearCell& cell = grid[row][col];
 
-	if (cell.isRevealed || cell.isFlagged) 
+	if (cell.isRevealed || cell.mark == CellMark::Flag) 
 	{
 		return;
 	}
@@ -335,7 +354,7 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 			{
 				for (int j = 0; j < gridSizeX; j++)
 				{
-					if (grid[i][j].isFlagged && !grid[i][j].isMine)
+					if (grid[i][j].mark == CellMark::Flag && !grid[i][j].isMine)
 					{
 						grid[i][j].isHighlight = true;
 
@@ -377,7 +396,7 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 		{
 			if (grid[i][j].isMine)
 			{
-				grid[i][j].isFlagged = 1;
+				grid[i][j].mark = CellMark::Flag;
 				grid[i][j].isRevealed = 1;
 
 			}
