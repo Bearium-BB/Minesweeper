@@ -380,6 +380,11 @@ void GM_MinesweBear::FloodFill(int row, int col)
 		return;
 	} 
 
+	if (cell.mark == CellMark::Question)
+	{
+		cell.mark = CellMark::None;
+	}
+
 	const int neighborOffsets[8][2] =
 	{
 		{-1, -1}, // Top Left
