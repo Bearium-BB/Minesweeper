@@ -24,6 +24,8 @@ void GM_MinesweBear::SetUpGrid()
 {
 	leftClicked = 0;
 	rightClicked = 0;
+	wastedChords = 0;
+	usefulChords = 0;
 	isTimerRunning = false;
 	timer = 0.0f;
 	numFlags = 0;
@@ -97,7 +99,12 @@ void GM_MinesweBear::Update()
 
 		MinesweBearCell& cell = grid[row][col];
 
-		if ((IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) || IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE))
+		bool chordGesture =
+			(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) ||
+			(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) ||
+			IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE);
+
+		if (chordGesture)
 		{
 			bool isRevealed = 0;
 
@@ -140,15 +147,15 @@ void GM_MinesweBear::Update()
 
 						if (neighborRow < 0 || neighborRow >= gridSizeY || neighborCol < 0 || neighborCol >= gridSizeX) continue;
 
-						if (grid[neighborRow][neighborCol].mark == CellMark::None || grid[neighborRow][neighborCol].mark == CellMark::Question)
-						{
+						MinesweBearCell& checkIsRevealedCell = grid[neighborRow][neighborCol];
 
-							OnClickCell(neighborRow, neighborCol);
-						}
-						if (!grid[neighborRow][neighborCol].isRevealed)
+						if (!checkIsRevealedCell.isRevealed && (checkIsRevealedCell.mark == CellMark::None || checkIsRevealedCell.mark == CellMark::Question))
 						{
-							isRevealed = 1;
+							OnClickCell(neighborRow, neighborCol);
+							isRevealed = 1;                     
+							if (gameState != GameState::Playing) break;
 						}
+
 					}
 
 					if (isRevealed)
