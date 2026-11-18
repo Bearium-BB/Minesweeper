@@ -28,7 +28,7 @@ void GM_MinesweBear::SetUpGrid()
 	usefulChords = 0;
 	isTimerRunning = false;
 	timer = 0.0f;
-	numFlags = 0;
+	numFlags = numFlags;
 
 	gameState = GameState::Playing;
 	grid.clear();
