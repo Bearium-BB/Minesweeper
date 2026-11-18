@@ -12,10 +12,9 @@ GM_MinesweBear::GM_MinesweBear(GameInstance* game)
 	_HUD = new HUD_MinesweBear(this);
 
 	gameInstance = game;
-	SetUpGrid();
 
 	const float w = 200, h = 50;
-	float gridBottom = GridOrigin().y + GridPixels();
+	float gridBottom = GridOrigin().y + GridHeight();
 
 	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid();});
 
@@ -32,11 +31,11 @@ void GM_MinesweBear::SetUpGrid()
 	gameState = GameState::Playing;
 	grid.clear();
 
-	for (int i = 0; i < 9; i++)
+	for (int i = 0; i < gridSizeY; i++)
 	{
 		std::vector<MinesweBearCell> row;
 
-		for (int j = 0; j < 9; j++)
+		for (int j = 0; j < gridSizeX; j++)
 		{
 			row.push_back(MinesweBearCell(false, false, false, 0));
 		}
@@ -67,11 +66,13 @@ void GM_MinesweBear::Update()
 		isTimerRunning = false;
 	}
 
-	if (GetKeyPressed() == KEY_O) 
+	//It cannot be get key pressed due to the fact that the Hut has one and it seems to get rid of it.So it has to be is key press.
+
+	if (IsKeyPressed(KEY_O)) 
 	{
-		for (int i = 0; i < size; i++)
+		for (int i = 0; i < gridSizeY; i++)
 		{
-			for (int j = 0; j < size; j++)
+			for (int j = 0; j < gridSizeX; j++)
 			{
 				if (grid[i][j].isMine)
 				{
@@ -92,7 +93,7 @@ void GM_MinesweBear::Update()
 		int col = (int)((mousePos.x - GridOrigin().x) / cellSize);
 		int row = (int)((mousePos.y - GridOrigin().y) / cellSize);
 
-		if (row >= size || col >= size) return;
+		if (row >= gridSizeY || col >= gridSizeX) return;
 
 		MinesweBearCell& cell = grid[row][col];
 
@@ -106,9 +107,9 @@ void GM_MinesweBear::Update()
 		{
 			cell.isFlagged = !cell.isFlagged;
 			numFlags = 0;
-			for (int i = 0; i < size; i++)
+			for (int i = 0; i < gridSizeY; i++)
 			{
-				for (int j = 0; j < size; j++)
+				for (int j = 0; j < gridSizeX; j++)
 				{
 					if (grid[i][j].isFlagged) {
 						numFlags++;
@@ -134,8 +135,8 @@ void GM_MinesweBear::Update()
 
 Vector2 GM_MinesweBear::GridOrigin() const
 {
-	return { (GetScreenWidth() - GridPixels()) / 2.0f, (GetScreenHeight() - GridPixels()) / 2.0f };
-
+	return { (GetScreenWidth() - GridWidth()) / 2.0f,
+			 (GetScreenHeight() - GridHeight()) / 2.0f };
 }
 
 void GM_MinesweBear::Draw() const
@@ -171,9 +172,9 @@ void GM_MinesweBear::Draw() const
 	}
 
 	Vector2 origin = GridOrigin();
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < gridSizeY; i++)
 	{
-		for (int j = 0; j < size; j++)
+		for (int j = 0; j < gridSizeX; j++)
 		{
 			int x = (int)origin.x + j * cellSize;
 			int y = (int)origin.y + i * cellSize;
@@ -242,10 +243,6 @@ void GM_MinesweBear::Draw() const
 	}
 }
 
-int GM_MinesweBear::GridPixels() const
-{
-	return size * cellSize; 
-}
 
 bool GM_MinesweBear::CellAt(Vector2 pos, int& row, int& col) const
 {
@@ -257,13 +254,13 @@ bool GM_MinesweBear::CellAt(Vector2 pos, int& row, int& col) const
 
 	col = (int)((pos.x - origin.x) / cellSize);
 	row = (int)((pos.y - origin.y) / cellSize);
-	return row < size && col < size;
+	return row < gridSizeY && col < gridSizeX	;
 }
 
 
 void GM_MinesweBear::FloodFill(int row, int col) 
 {
-	if (row < 0 || row >= size || col < 0 || col >= size) return;
+	if (row < 0 || row >= gridSizeY || col < 0 || col >= gridSizeX) return;
 
 	MinesweBearCell& cell = grid[row][col];
 
@@ -303,7 +300,7 @@ void GM_MinesweBear::FloodFill(int row, int col)
 		int neighborRow = row + neighborOffsets[i][0];
 		int neighborCol = col + neighborOffsets[i][1];
 
-		if (neighborRow < 0 || neighborRow >= size || neighborCol < 0 || neighborCol >= size) continue;
+		if (neighborRow < 0 || neighborRow >= gridSizeY || neighborCol < 0 || neighborCol >= gridSizeX) continue;
 
 		FloodFill(neighborRow, neighborCol);
 	}
@@ -331,11 +328,12 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 		gameState = GameState::GameOver;
 
 		cell.isHighlight = true;
+
 		if (cell.isMine)
 		{
-			for (int i = 0; i < size; i++)
+			for (int i = 0; i < gridSizeY; i++)
 			{
-				for (int j = 0; j < size; j++)
+				for (int j = 0; j < gridSizeX; j++)
 				{
 					if (grid[i][j].isFlagged && !grid[i][j].isMine)
 					{
@@ -346,23 +344,22 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 			}
 		}
 
-		for (int i = 0; i < size; i++)
+		for (int i = 0; i < gridSizeY; i++)
 		{
-			for (int j = 0; j < size; j++)
+			for (int j = 0; j < gridSizeX; j++)
 			{
 				if (grid[i][j].isMine)
 				{
 					grid[i][j].isRevealed = 1;
-
 				}
 			}
 		}
 		return;
 	}
 
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < gridSizeY; i++)
 	{
-		for (int j = 0; j < size; j++)
+		for (int j = 0; j < gridSizeX; j++)
 		{
 			if (!grid[i][j].isRevealed && !grid[i][j].isMine)
 			{
@@ -374,12 +371,13 @@ void GM_MinesweBear::OnClickCell(int row, int col)
 
 	gameState = GameState::Won;
 
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < gridSizeY; i++)
 	{
-		for (int j = 0; j < size; j++)
+		for (int j = 0; j < gridSizeX; j++)
 		{
 			if (grid[i][j].isMine)
 			{
+				grid[i][j].isFlagged = 1;
 				grid[i][j].isRevealed = 1;
 
 			}
@@ -391,13 +389,14 @@ void GM_MinesweBear::AddMines(int numMines , int row , int col)
 {
 	std::random_device rd;
 	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> distrib(0, 8);
+	std::uniform_int_distribution<> distribX(0, gridSizeY - 1);
+	std::uniform_int_distribution<> distribY(0, gridSizeX - 1);
 
 	int placed = 0;
 	while (placed < numMines)
 	{
-		int mineRow = distrib(gen);
-		int mineCol = distrib(gen);
+		int mineRow = distribX(gen);
+		int mineCol = distribY(gen);
 
 		if (!grid[mineRow][mineCol].isMine && (mineRow != row || mineCol != col))
 		{
@@ -425,11 +424,31 @@ void GM_MinesweBear::AddMines(int numMines , int row , int col)
 				int neighborRow = mineRow + neighborOffsets[i][0];
 				int neighborCol = mineCol + neighborOffsets[i][1];
 
-				if (neighborRow < 0 || neighborRow >= size ||
-					neighborCol < 0 || neighborCol >= size) continue;
+				if (neighborRow < 0 || neighborRow >= gridSizeY ||
+					neighborCol < 0 || neighborCol >= gridSizeX) continue;
 
 				grid[neighborRow][neighborCol].adjacentMines++;
 			}
 		}
 	}
+
+}
+
+GameInstance* GM_MinesweBear::GetGameInstance()
+{
+	return gameInstance;
+}	
+
+
+void GM_MinesweBear::SetDifficulty(int sizeX, int sizeY, int numMines)
+{
+	gridSizeY = sizeY;
+	gridSizeX = sizeX;  
+	this->numMines = numMines;
+
+	const int maxW = GetScreenWidth() - 2 * 420;   
+	const int maxH = GetScreenHeight() - 180;      
+	cellSize = std::min(maxW / gridSizeX, maxH / gridSizeY);
+
+	SetUpGrid();
 }

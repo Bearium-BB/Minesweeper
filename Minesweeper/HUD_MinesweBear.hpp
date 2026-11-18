@@ -15,5 +15,6 @@ class HUD_MinesweBear : public HUD
 		GM_MinesweBear* gameMode = nullptr;
 
 		Button continueButton;
+		Button backToMenuButton;
 		Button exitButton;
 };

@@ -2,12 +2,13 @@
 #include "HUD.hpp"
 #include <iostream>
 #include "GlobalState.hpp"
+
 GM_MainMenu::GM_MainMenu(GameInstance* game)
 {
 	gameInstance = game;
 
 	const float w = 400, h = 100;
-	const float x = (GetScreenWidth() - w) / 2.0f;  
+	const float x = (GetScreenWidth() - w) / 2.0f; 
 
 	buttonStart = Button({ x, 300, w, h }, "Start", [this]() { gameInstance->SetCurrentLevel(1); }, 50);
 	buttonEnd = Button({ x, 450, w, h }, "End", []() { GlobalState::isRunning = false; }, 50);

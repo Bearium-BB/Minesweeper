@@ -20,23 +20,26 @@ class GM_MinesweBear : public GameMode
 		~GM_MinesweBear() = default;
 		void Update();
 		void Draw() const;
+		void SetDifficulty(int sizeX ,int sizeY, int numMines);
 		bool isPaused = false;
 		bool unPause = false;
-
+		GameInstance* GetGameInstance();
 	private:
-		int size = 9;
 		int leftClicked = 0;
 		int rightClicked = 0;
 		float timer = 0.0f;
 		bool isTimerRunning = false;
-		int numMines = 10;
+		int numMines = 40;
 		int numFlags = 0;
+		int gridSizeX = 9;
+		int gridSizeY = 9;
 
 		GameState gameState = GameState::Playing;
 
-		static constexpr int cellSize = 100;
+		int cellSize = 100;
 
-		int GridPixels() const;
+		int GridWidth() const { return gridSizeX * cellSize; }
+		int GridHeight() const { return gridSizeY * cellSize; }
 
 		Vector2 GridOrigin() const;
 

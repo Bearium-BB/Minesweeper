@@ -11,6 +11,7 @@ class GameInstance
 		void Draw();
 		void SetCurrentLevel(int level);
 		int GetCurrentLevel();
+		void SetDifficulty(int sizeX, int sizeY, int numMines);
 		
 	private:
 		int currentLevel;

@@ -1,4 +1,5 @@
 #include "Button.hpp"
+#include "GlobalState.hpp"
 
 Button::Button()
 	: bounds{ 0, 0, 0, 0 },
@@ -37,16 +38,19 @@ void Button::Update()
 
 	if (hovering && IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 	{
-		if (!hasBeenClicked)
+		if (!hasBeenClicked && !GlobalState::buttonPressed)
 		{
 			hasBeenClicked = true;
+			GlobalState::buttonPressed = true;
 			if (onClick) onClick();
 		}
 	}
 	else if (IsMouseButtonUp(MOUSE_BUTTON_LEFT))
 	{
 		hasBeenClicked = false;
+		GlobalState::buttonPressed = false;
 	}
+
 }
 
 void Button::Draw() const

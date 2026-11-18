@@ -141,10 +141,12 @@
   <ItemGroup>
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="GameInstance.cpp" />
+    <ClCompile Include="GM_DifficultySelection.cpp" />
     <ClCompile Include="GM_MainMenu.cpp" />
     <ClCompile Include="GM_MinesweBear.cpp" />
     <ClCompile Include="HUD_MinesweBear.cpp" />
     <ClCompile Include="Level.cpp" />
+    <ClCompile Include="Lvl_DifficultySelection.cpp" />
     <ClCompile Include="Lvl_MainMenu.cpp" />
     <ClCompile Include="Lvl_MinesweBear.cpp" />
     <ClCompile Include="MinesweBearCell.cpp" />
@@ -158,10 +160,12 @@
     <ClInclude Include="GameInstance.hpp" />
     <ClInclude Include="GameMode.hpp" />
     <ClInclude Include="GlobalState.hpp" />
+    <ClInclude Include="GM_DifficultySelection.hpp" />
     <ClInclude Include="GM_MainMenu.hpp" />
     <ClInclude Include="HUD.hpp" />
     <ClInclude Include="HUD_MinesweBear.hpp" />
     <ClInclude Include="Level.hpp" />
+    <ClInclude Include="Lvl_DifficultySelection.hpp" />
     <ClInclude Include="Lvl_MainMenu.hpp" />
     <ClInclude Include="Lvl_MinesweBear.hpp" />
     <ClInclude Include="GM_MinesweBear.hpp" />

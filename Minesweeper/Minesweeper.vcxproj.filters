@@ -45,6 +45,12 @@
     <ClCompile Include="HUD_MinesweBear.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="GM_DifficultySelection.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Lvl_DifficultySelection.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -84,6 +90,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="GlobalState.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GM_DifficultySelection.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Lvl_DifficultySelection.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
