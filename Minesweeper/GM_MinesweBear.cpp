@@ -97,8 +97,9 @@ void GM_MinesweBear::Update()
 
 		MinesweBearCell& cell = grid[row][col];
 
-		if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE))
+		if ((IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) || IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE))
 		{
+			bool isRevealed = 0;
 
 			if (cell.adjacentMines != 0)
 			{
@@ -141,10 +142,25 @@ void GM_MinesweBear::Update()
 
 						if (grid[neighborRow][neighborCol].mark == CellMark::None || grid[neighborRow][neighborCol].mark == CellMark::Question)
 						{
+
 							OnClickCell(neighborRow, neighborCol);
 						}
+						if (!grid[neighborRow][neighborCol].isRevealed)
+						{
+							isRevealed = 1;
+						}
+					}
+
+					if (isRevealed)
+					{
+						usefulChords++;
+					}
+					else
+					{
+						wastedChords++;
 					}
 				}
+
 			}
 
 		}
@@ -219,7 +235,8 @@ void GM_MinesweBear::Draw() const
 	DrawText(TextFormat("Mines left: %d", numMines - numFlags), statX, statY + lineGap * 2, statFont, BLACK);
 	DrawText(TextFormat("Left clicks: %d", leftClicked), statX, statY + lineGap * 3, statFont, BLACK);
 	DrawText(TextFormat("Right clicks: %d", rightClicked), statX, statY + lineGap * 4, statFont, BLACK);
-
+	DrawText(TextFormat("Useful chords: %d", usefulChords), statX, statY + lineGap * 5, statFont, BLACK);
+	DrawText(TextFormat("Wasted chords: %d", wastedChords), statX, statY + lineGap * 6, statFont, BLACK);
 	restartButton.Draw();
 
 	int fontSize = 60;

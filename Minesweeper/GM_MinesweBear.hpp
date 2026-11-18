@@ -24,6 +24,7 @@ class GM_MinesweBear : public GameMode
 		bool isPaused = false;
 		bool unPause = false;
 		GameInstance* GetGameInstance();
+
 	private:
 		int leftClicked = 0;
 		int rightClicked = 0;
@@ -33,6 +34,8 @@ class GM_MinesweBear : public GameMode
 		int numFlags = 0;
 		int gridSizeX = 9;
 		int gridSizeY = 9;
+		int usefulChords = 0;
+		int wastedChords = 0;
 
 		GameState gameState = GameState::Playing;
 
