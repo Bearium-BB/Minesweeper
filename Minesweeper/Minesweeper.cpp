@@ -20,6 +20,12 @@ void UpdateDrawFrame()
 int main()
 {
     //std::cout << "Hello World!\n";
+
+
+
+
+
+
 	const int screenWidth = 1920;
 	const int screenHeight = 1080;
 

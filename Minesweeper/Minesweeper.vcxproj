@@ -172,6 +172,7 @@
     <ClInclude Include="Lvl_MinesweBear.hpp" />
     <ClInclude Include="GM_MinesweBear.hpp" />
     <ClInclude Include="MinesweBearCell.hpp" />
+    <ClInclude Include="sqlite3.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
