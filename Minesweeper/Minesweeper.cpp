@@ -8,33 +8,13 @@
 #include <iostream>
 
 GameInstance* gameInstance = nullptr;
-RenderTexture2D target;
-
-const int screenWidth = 1920;
-const int screenHeight = 1080;
 
 void UpdateDrawFrame()
 {
 	gameInstance->Update();
-
-	BeginTextureMode(target);
+	BeginDrawing();
 		ClearBackground(RAYWHITE);
 		gameInstance->Draw();
-	EndTextureMode();
-
-	BeginDrawing();
-
-		ClearBackground(BLACK);
-
-		DrawTexturePro(
-			target.texture,
-			{ 0, 0, (float)screenWidth, - (float)screenHeight },
-			{ 0, 0, (float)GetScreenWidth(), (float)GetScreenHeight() },
-			{ 0, 0 },
-			0.0f,
-			WHITE
-		);
-
 	EndDrawing();
 }
 
@@ -43,16 +23,13 @@ int main()
 {
     //std::cout << "Hello World!\n";
 
+
+	const int screenWidth = 1920;
+	const int screenHeight = 1080;
+
 	SetTraceLogLevel(LOG_NONE);
 
-
-	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-
-
 	InitWindow(screenWidth, screenHeight, "MinesweBear");
-
-	target = LoadRenderTexture(screenWidth, screenHeight);
-
 
 	SetExitKey(KEY_NULL);
 
@@ -65,6 +42,7 @@ int main()
 		SetTargetFPS(60);
 		while (!WindowShouldClose() && GlobalState::isRunning)
 		{
+
 			UpdateDrawFrame();
 		}
 	#endif
