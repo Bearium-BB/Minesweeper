@@ -150,8 +150,15 @@ void GM_MinesweBear::Update()
 
 						if (!checkIsRevealedCell.isRevealed && (checkIsRevealedCell.mark == CellMark::None || checkIsRevealedCell.mark == CellMark::Question))
 						{
+
 							OnClickCell(neighborRow, neighborCol);
-							isRevealed = 1;                     
+							isRevealed = 1;      
+
+							if (checkIsRevealedCell.mark == CellMark::Question)
+							{
+								checkIsRevealedCell.mark = CellMark::None;
+							}
+
 							if (gameState != GameState::Playing) break;
 						}
 
