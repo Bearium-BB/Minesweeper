@@ -145,6 +145,7 @@
     <ClCompile Include="GM_MainMenu.cpp" />
     <ClCompile Include="GM_MinesweBear.cpp" />
     <ClCompile Include="HUD_MinesweBear.cpp" />
+    <ClCompile Include="InputTextBox.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="Lvl_DifficultySelection.cpp" />
     <ClCompile Include="Lvl_MainMenu.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="GM_MainMenu.hpp" />
     <ClInclude Include="HUD.hpp" />
     <ClInclude Include="HUD_MinesweBear.hpp" />
+    <ClInclude Include="InputTextBox.hpp" />
     <ClInclude Include="Level.hpp" />
     <ClInclude Include="Lvl_DifficultySelection.hpp" />
     <ClInclude Include="Lvl_MainMenu.hpp" />

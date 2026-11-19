@@ -17,7 +17,7 @@ GM_MinesweBear::GM_MinesweBear(GameInstance* game)
 	float gridBottom = GridOrigin().y + GridHeight();
 
 	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid();});
-
+	inputText = InputTextBox({ 100, gridBottom - h - 50, w, h }, "", "Enter Name");
 }
 
 void GM_MinesweBear::SetUpGrid()
@@ -32,6 +32,7 @@ void GM_MinesweBear::SetUpGrid()
 
 	gameState = GameState::Playing;
 	grid.clear();
+
 
 	for (int i = 0; i < gridSizeY; i++)
 	{
@@ -83,7 +84,7 @@ void GM_MinesweBear::Update()
 			}
 		}
 	}
-
+	inputText.Update();
 	restartButton.Update();
 
 	if (gameState == GameState::Playing)
@@ -244,7 +245,9 @@ void GM_MinesweBear::Draw() const
 	DrawText(TextFormat("Right clicks: %d", rightClicked), statX, statY + lineGap * 4, statFont, BLACK);
 	DrawText(TextFormat("Useful chords: %d", usefulChords), statX, statY + lineGap * 5, statFont, BLACK);
 	DrawText(TextFormat("Wasted chords: %d", wastedChords), statX, statY + lineGap * 6, statFont, BLACK);
+
 	restartButton.Draw();
+	inputText.Draw();
 
 	int fontSize = 60;
 

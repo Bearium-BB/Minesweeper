@@ -5,6 +5,8 @@
 #include "MinesweBearCell.hpp"
 #include <raylib.h>
 #include "Button.hpp"
+#include "InputTextBox.hpp"
+
 enum class GameState
 {
 	Playing,
@@ -59,4 +61,8 @@ class GM_MinesweBear : public GameMode
 		Button restartButton;
 
 		std::vector<std::vector<MinesweBearCell>> grid;
+
+		InputTextBox inputText;
+
+
 };
