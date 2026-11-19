@@ -83,7 +83,6 @@ void GM_MinesweBear::Update()
 			}
 		}
 	}
-	inputText.Update();
 	restartButton.Update();
 
 	if (gameState == GameState::Playing)
@@ -246,7 +245,6 @@ void GM_MinesweBear::Draw() const
 	DrawText(TextFormat("Wasted chords: %d", wastedChords), statX, statY + lineGap * 6, statFont, BLACK);
 
 	restartButton.Draw();
-	inputText.Draw();
 
 	int fontSize = 60;
 
