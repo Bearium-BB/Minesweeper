@@ -152,7 +152,10 @@
     <ClCompile Include="Lvl_MinesweBear.cpp" />
     <ClCompile Include="MinesweBearCell.cpp" />
     <ClCompile Include="Minesweeper.cpp" />
-    <ClCompile Include="sqlite3.c" />
+    <ClCompile Include="sqlite3.c">
+      <SDLCheck Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SDLCheck>
+      <SDLCheck Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</SDLCheck>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

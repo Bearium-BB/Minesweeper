@@ -1,3 +1,8 @@
+#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_NONSTDC_NO_WARNINGS
+#pragma warning(disable : 4996)
+//Brett How to turn off SDL
+
 /******************************************************************************
 ** This file is an amalgamation of many separate C source files from SQLite
 ** version 3.7.7.1.  By combining all the individual C code files into this
