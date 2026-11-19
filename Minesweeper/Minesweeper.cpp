@@ -7,8 +7,6 @@
 #include "GlobalState.hpp"
 #include <iostream>
 
-#include "DatabaseLeaderboard.hpp"
-
 GameInstance* gameInstance = nullptr;
 
 void UpdateDrawFrame()
