@@ -140,7 +140,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Button.cpp" />
-    <ClCompile Include="DatabaseLeaderboard.cpp" />
     <ClCompile Include="GameInstance.cpp" />
     <ClCompile Include="GM_DifficultySelection.cpp" />
     <ClCompile Include="GM_MainMenu.cpp" />
@@ -159,7 +158,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Button.hpp" />
-    <ClInclude Include="DatabaseLeaderboard.hpp" />
     <ClInclude Include="GameInstance.hpp" />
     <ClInclude Include="GameMode.hpp" />
     <ClInclude Include="GlobalState.hpp" />

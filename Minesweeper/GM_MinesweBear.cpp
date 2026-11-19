@@ -17,7 +17,6 @@ GM_MinesweBear::GM_MinesweBear(GameInstance* game)
 	float gridBottom = GridOrigin().y + GridHeight();
 
 	restartButton = Button({ 100, gridBottom - h, w, h }, "Restart", [this]() { SetUpGrid();});
-	inputText = InputTextBox({ 100, gridBottom - h - 50, w, h }, "", "Enter Name");
 }
 
 void GM_MinesweBear::SetUpGrid()

@@ -62,7 +62,5 @@ class GM_MinesweBear : public GameMode
 
 		std::vector<std::vector<MinesweBearCell>> grid;
 
-		InputTextBox inputText;
-
 
 };
