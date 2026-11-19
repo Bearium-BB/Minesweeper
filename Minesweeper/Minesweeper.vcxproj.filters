@@ -54,7 +54,7 @@
     <ClCompile Include="InputTextBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="sqlite3.c">
+    <ClCompile Include="DatabaseLeaderboard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -107,7 +107,7 @@
     <ClInclude Include="InputTextBox.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="sqlite3.h">
+    <ClInclude Include="DatabaseLeaderboard.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

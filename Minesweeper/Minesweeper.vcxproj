@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Button.cpp" />
+    <ClCompile Include="DatabaseLeaderboard.cpp" />
     <ClCompile Include="GameInstance.cpp" />
     <ClCompile Include="GM_DifficultySelection.cpp" />
     <ClCompile Include="GM_MainMenu.cpp" />
@@ -152,16 +153,13 @@
     <ClCompile Include="Lvl_MinesweBear.cpp" />
     <ClCompile Include="MinesweBearCell.cpp" />
     <ClCompile Include="Minesweeper.cpp" />
-    <ClCompile Include="sqlite3.c">
-      <SDLCheck Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SDLCheck>
-      <SDLCheck Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</SDLCheck>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Button.hpp" />
+    <ClInclude Include="DatabaseLeaderboard.hpp" />
     <ClInclude Include="GameInstance.hpp" />
     <ClInclude Include="GameMode.hpp" />
     <ClInclude Include="GlobalState.hpp" />
@@ -176,7 +174,6 @@
     <ClInclude Include="Lvl_MinesweBear.hpp" />
     <ClInclude Include="GM_MinesweBear.hpp" />
     <ClInclude Include="MinesweBearCell.hpp" />
-    <ClInclude Include="sqlite3.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
