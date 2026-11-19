@@ -152,6 +152,7 @@
     <ClCompile Include="Lvl_MinesweBear.cpp" />
     <ClCompile Include="MinesweBearCell.cpp" />
     <ClCompile Include="Minesweeper.cpp" />
+    <ClCompile Include="sqlite3.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
