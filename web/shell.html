@@ -29,13 +29,14 @@
       }
 
       canvas.emscripten {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: min(100vw, 1680px);
-        max-height: calc(100vh - 70px);
-        border: 2px solid #000;
-        outline: none;
+          display: block;
+          width: 100vw;
+          height: auto;
+          max-width: 100vw;
+          max-height: 100vh;
+          object-fit: contain;
+          border: none;
+          outline: none;
       }
     </style>
   </head>
